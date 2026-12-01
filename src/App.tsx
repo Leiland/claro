@@ -4,7 +4,6 @@ import {
   ArrowDownRight,
   ArrowLeft,
   ArrowRight,
-  ArrowUpRight,
   BadgeCheck,
   Banknote,
   CalendarDays,
@@ -14,12 +13,12 @@ import {
   CircleHelp,
   FileCheck2,
   FileText,
+  Info,
   Landmark,
   LockKeyhole,
   RefreshCw,
   Search,
   ShieldCheck,
-  Sparkles,
   WalletCards,
 } from 'lucide-react'
 import { useRejectedCheques } from './api/useRejectedCheques'
@@ -44,9 +43,9 @@ import './App.css'
 const TrendChart = lazy(() => import('./TrendChart'))
 
 function SituationPill({ situation }: { situation: number }) {
-  if (!situation) return <span className="situation-empty">0</span>
   return (
     <span className={`situation-pill ${situation === 1 ? 'situation-normal' : 'situation-watch'}`}>
+      {situation !== 1 && <AlertCircle aria-hidden="true" size={11} />}
       {situation}
     </span>
   )
@@ -126,7 +125,6 @@ function App() {
           <Brand />
           <div className="topbar-right">
             <span className="secure-label"><LockKeyhole size={13} /> Consulta al BCRA</span>
-            <span className="demo-tag"><span /> DEMO</span>
           </div>
         </div>
       </header>
@@ -148,7 +146,7 @@ function App() {
       <footer className="site-footer">
         <Brand />
         <p>Una lectura clara de la información financiera pública.</p>
-        <span>Prototipo · Datos de ejemplo</span>
+        <span>Consultas a servicios oficiales del BCRA</span>
       </footer>
     </div>
   )
@@ -197,40 +195,41 @@ function SearchPage({
             </button>
           </form>
 
-          <div className="privacy-note"><ShieldCheck size={17} /><span>El CUIT se envía al BCRA para consultar sus servicios.<br />El prototipo no almacena los resultados.</span></div>
+          <div className="privacy-note"><ShieldCheck size={17} /><span>El CUIT se envía al BCRA para consultar sus servicios.<br />No almacenamos los resultados de la consulta.</span></div>
         </section>
 
-        <aside className="preview-card" aria-label="Vista previa del informe">
+        <aside className="preview-card" aria-label="Fuentes consultadas">
           <div className="preview-orbit orbit-one" />
           <div className="preview-orbit orbit-two" />
           <div className="preview-top">
             <div className="preview-icon"><FileCheck2 size={20} /></div>
-            <span className="preview-status"><span /> INFORME DISPONIBLE</span>
+            <span className="preview-status"><span /> FUENTES OFICIALES</span>
           </div>
-          <div className="preview-title">Un panorama completo,<br />en un solo lugar.</div>
-          <p className="preview-description">Información reportada por entidades financieras al BCRA.</p>
-          <div className="preview-metric">
-            <span>DEUDA INFORMADA</span>
-            <strong>$ 2.4M</strong>
-            <div className="metric-change"><ArrowDownRight size={14} /> 8,2% <span>vs. mes anterior</span></div>
-            <div className="metric-bars"><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /></div>
-            <div className="metric-axis"><span>OCT</span><span>NOV</span><span>DIC</span><span>ENE</span></div>
+          <div className="preview-title">Información oficial,<br />en un solo informe.</div>
+          <p className="preview-description">Consultas a servicios públicos del Banco Central.</p>
+          <div className="preview-services">
+            <div className="preview-service">
+              <span className="preview-service-icon"><WalletCards size={16} /></span>
+              <span><strong>Deuda actual</strong><small>Información por entidad</small></span>
+            </div>
+            <div className="preview-service">
+              <span className="preview-service-icon"><CalendarDays size={16} /></span>
+              <span><strong>Historial crediticio</strong><small>Períodos informados</small></span>
+            </div>
+            <div className="preview-service">
+              <span className="preview-service-icon"><Banknote size={16} /></span>
+              <span><strong>Cheques rechazados</strong><small>Registros de la consulta</small></span>
+            </div>
           </div>
-          <div className="preview-details">
-            <span><span className="preview-dot dot-blue" /> Situación crediticia</span>
-            <span><span className="preview-dot dot-orange" /> Historial de 24 meses</span>
-            <span><span className="preview-dot dot-green" /> Cheques rechazados</span>
-          </div>
-          <div className="preview-foot"><Sparkles size={14} /> Claro, ordenado y fácil de entender</div>
+          <div className="preview-foot"><ShieldCheck size={14} /> La información se consulta al generar el informe.</div>
         </aside>
       </div>
 
       <section className="feature-strip">
         <Feature icon={<Landmark size={19} />} title="Fuente oficial" text="Información consultada a servicios públicos del BCRA." />
         <Feature icon={<CalendarDays size={19} />} title="Historial claro" text="Revisá la evolución de los últimos 24 meses." />
-        <Feature icon={<LockKeyhole size={19} />} title="Privacidad primero" text="Tus datos no se guardan en este prototipo." />
+        <Feature icon={<LockKeyhole size={19} />} title="Privacidad primero" text="No almacenamos los resultados de la consulta." />
       </section>
-      <DemoNotice />
     </main>
   )
 }
@@ -312,6 +311,13 @@ function ReportPage({ cuil, onBack }: { cuil: string; onBack: () => void }) {
     : currentState.status === 'loading'
       ? 'Esperando respuesta de Central de Deudores'
       : 'Sin período de deuda informado'
+  const situationNeedsAttention = latestPeriod !== null && latestSituation !== 1
+  const situationIsNormal = latestPeriod !== null && latestSituation === 1
+  const profileStatusIcon = situationNeedsAttention
+    ? <AlertCircle size={18} />
+    : situationIsNormal
+      ? <BadgeCheck size={18} />
+      : <Info size={18} />
 
   return (
     <main className="report-page">
@@ -329,8 +335,6 @@ function ReportPage({ cuil, onBack }: { cuil: string; onBack: () => void }) {
         <button className="outline-button" type="button" onClick={() => window.print()}><FileText size={16} /> Imprimir informe</button>
       </div>
 
-      <DemoNotice report />
-
       <section className="report-profile">
         <div className="profile-identity">
           <div className="profile-avatar"><span>{profileInitials}</span><i /></div>
@@ -340,8 +344,8 @@ function ReportPage({ cuil, onBack }: { cuil: string; onBack: () => void }) {
           </div>
         </div>
         <div className="profile-divider" />
-        <div className="profile-status">
-          <span className="status-icon"><BadgeCheck size={18} /></span>
+        <div className={`profile-status${situationNeedsAttention ? ' profile-status-attention' : situationIsNormal ? '' : ' profile-status-pending'}`}>
+          <span className="status-icon">{profileStatusIcon}</span>
           <span><strong>{statusText}</strong><small>{statusDetail}</small></span>
         </div>
         <div className="profile-updated"><CalendarDays size={15} /><span>Último período<br /><strong>{latestPeriod ? formatPeriod(latestPeriod.periodo) : '—'}</strong></span></div>
@@ -369,6 +373,7 @@ function ReportPage({ cuil, onBack }: { cuil: string; onBack: () => void }) {
           detail={latestPeriod ? 'Mayor situación entre las entidades' : statusDetail}
           trend={currentState.status === 'success' ? 'Según último período disponible' : currentState.status === 'error' ? 'No disponible desde el BCRA' : 'Consultando al BCRA'}
           positive={latestPeriod !== null && latestSituation === 1}
+          attention={latestPeriod !== null && latestSituation !== 1}
         />
         <MetricCard
           icon={<Banknote size={18} />}
@@ -377,6 +382,7 @@ function ReportPage({ cuil, onBack }: { cuil: string; onBack: () => void }) {
           detail={queryState.status === 'success' ? `Suma de importes: ${formatMoney(chequeTotal)}` : queryState.status === 'no-data' ? 'Sin registros en la respuesta' : queryState.status === 'loading' ? 'Consultando al BCRA' : 'No disponible'}
           trend={queryState.status === 'success' ? 'Respuesta oficial del BCRA' : queryState.status === 'no-data' ? 'Consulta sin registros' : queryState.status === 'error' ? 'Revisá el estado de la API' : 'Esperando respuesta'}
           positive={queryState.status === 'success' && cheques.length === 0}
+          attention={queryState.status === 'success' && cheques.length > 0}
         />
       </section>
 
@@ -422,7 +428,7 @@ function ReportPage({ cuil, onBack }: { cuil: string; onBack: () => void }) {
                     </tr></thead>
                     <tbody>
                       {sortedCurrentEntities.map((entity) => (
-                        <tr key={`${latestPeriod.periodo}-${entity.entidad}`}>
+                        <tr className={entity.situacion !== 1 ? 'situation-highlight-row' : undefined} key={`${latestPeriod.periodo}-${entity.entidad}`}>
                           <td><span className="entity-avatar blue"><Landmark size={14} /></span><strong>{entity.entidad}</strong></td>
                           <td>{formatPeriod(latestPeriod.periodo)}</td>
                           <td><SituationPill situation={entity.situacion} /> <span className="normal-label">{situationDescription(entity.situacion)}</span></td>
@@ -577,7 +583,7 @@ function ReportPage({ cuil, onBack }: { cuil: string; onBack: () => void }) {
                   </tr></thead>
                   <tbody>
                     {sortedHistoryRows.map(({ period, entity }) => (
-                      <tr key={`${period}-${entity.entidad}`}>
+                      <tr className={entity.situacion !== 1 ? 'situation-highlight-row' : undefined} key={`${period}-${entity.entidad}`}>
                         <td className="period-cell">{formatPeriod(period)}</td>
                         <td>{entity.entidad}</td>
                         <td><SituationPill situation={entity.situacion} /> <span className="normal-label">{situationDescription(entity.situacion)}</span></td>
@@ -599,7 +605,7 @@ function ReportPage({ cuil, onBack }: { cuil: string; onBack: () => void }) {
         <div><strong>Alcance de este informe.</strong><p>Deuda, historial y cheques provienen de servicios oficiales del BCRA. Las marcas judiciales reflejan únicamente lo reportado por las entidades al BCRA.</p></div>
       </section>
 
-      <div className="report-disclaimer"><LockKeyhole size={14} /> Consulta al BCRA. No se guardan los resultados en este prototipo.</div>
+      <div className="report-disclaimer"><LockKeyhole size={14} /> Consulta al BCRA. No almacenamos los resultados de la consulta.</div>
       <button className="floating-back" onClick={onBack} type="button"><ArrowLeft size={15} /> Nueva consulta</button>
     </main>
   )
@@ -672,6 +678,7 @@ function MetricCard({
   detail,
   trend,
   positive = false,
+  attention = false,
 }: {
   icon: ReactNode
   label: string
@@ -679,13 +686,17 @@ function MetricCard({
   detail: string
   trend: string
   positive?: boolean
+  attention?: boolean
 }) {
   return (
     <div className="metric-card">
       <div className="metric-card-top"><span className="metric-icon">{icon}</span><span className="metric-label">{label}</span></div>
       <strong className="metric-value">{value}</strong>
       <span className="metric-detail">{detail}</span>
-      <span className={`metric-trend ${positive ? 'trend-positive' : ''}`}>{positive ? <Check size={13} /> : <ArrowUpRight size={13} />}{trend}</span>
+      <span className={`metric-trend${positive ? ' trend-positive' : ''}${attention ? ' trend-attention' : ''}`}>
+        {positive ? <Check size={13} /> : attention ? <AlertCircle size={13} /> : <Info size={13} />}
+        {trend}
+      </span>
     </div>
   )
 }
@@ -735,21 +746,6 @@ function SectionHeading({
       >
         {collapsed ? <ChevronDown size={15} /> : <ChevronUp size={15} />}
       </button>
-    </div>
-  )
-}
-
-function DemoNotice({ report = false }: { report?: boolean }) {
-  return (
-    <div className="demo-notice">
-      <span className="notice-icon"><Sparkles size={15} /></span>
-      <p>
-        {report ? (
-          <><strong>Datos del BCRA.</strong> Deuda actual, historial y cheques rechazados se consultan en servicios oficiales del BCRA.</>
-        ) : (
-          <><strong>Modo demostración.</strong> Las cifras de vista previa son ficticias. Al abrir el informe, el CUIT se enviará al BCRA para consultar sus servicios.</>
-        )}
-      </p>
     </div>
   )
 }

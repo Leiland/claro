@@ -1,6 +1,6 @@
 # Claro — informe financiero
 
-Prototipo React + TypeScript con un backend Java 25 / Spring Boot y Gradle. No usa base de datos.
+Aplicación React + TypeScript con un backend Java 25 / Spring Boot y Gradle. No usa base de datos.
 
 ## Ejecutar en Windows
 
@@ -20,7 +20,7 @@ Prototipo React + TypeScript con un backend Java 25 / Spring Boot y Gradle. No u
 
 El frontend envía las consultas al backend Java en el puerto `8080`. En desarrollo, Vite redirige `/api` al backend.
 
-## Despliegue de demostración
+## Despliegue
 
 - **Render:** crea un Web Service desde este repositorio, con `backend` como directorio raíz y runtime Docker. Render asigna el puerto mediante `PORT`.
 - **Vercel:** importa el repositorio como proyecto Vite desde la raíz; usa `npm run build` y `dist` como directorio de salida.

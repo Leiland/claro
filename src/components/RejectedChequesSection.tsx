@@ -124,8 +124,8 @@ export function RejectedChequesSection({
           </thead>
           <tbody>
             {sortedCheques.map(({ causal, entidad, cheque }, index) => (
-              <tr key={`${entidad}-${cheque.nroCheque}-${cheque.fechaRechazo}-${index}`}>
-                <td><span className="causal-tag">{causal}</span></td>
+              <tr className="rejected-cheque-row" key={`${entidad}-${cheque.nroCheque}-${cheque.fechaRechazo}-${index}`}>
+                <td><span className="causal-tag"><AlertCircle aria-hidden="true" size={12} />{causal}</span></td>
                 <td><span className="entity-name-unavailable" title={`No hay denominación disponible para el código ${entidad}.`}>No disponible</span></td>
                 <td className="period-cell">{cheque.nroCheque}</td>
                 <td>{formatDate(cheque.fechaRechazo)}</td>
