@@ -20,6 +20,16 @@ Prototipo React + TypeScript con un backend Java 25 / Spring Boot y Gradle. No u
 
 El frontend envía las consultas al backend Java en el puerto `8080`. En desarrollo, Vite redirige `/api` al backend.
 
+## Despliegue de demostración
+
+- **Render:** crea un Web Service desde este repositorio, con `backend` como directorio raíz y runtime Docker. Render asigna el puerto mediante `PORT`.
+- **Vercel:** importa el repositorio como proyecto Vite desde la raíz; usa `npm run build` y `dist` como directorio de salida.
+- En Render, define `CORS_ALLOWED_ORIGIN` con el origen exacto del frontend publicado en Vercel, por ejemplo `https://claro.vercel.app`.
+- En Vercel, define `VITE_API_BASE_URL` con la URL pública del backend de Render, sin una barra final.
+- Después de definir las variables, vuelve a desplegar ambos servicios. `VITE_API_BASE_URL` es configuración pública del frontend; no guardes secretos en variables `VITE_*`.
+
+Los servicios gratuitos pueden dormir por inactividad; la primera consulta puede tardar mientras el backend vuelve a iniciarse.
+
 ## Integración disponible
 
 - `GET /api/deudas/{identificacion}` consulta la deuda del último período en la Central de Deudores del BCRA.

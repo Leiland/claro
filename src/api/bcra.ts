@@ -82,6 +82,8 @@ export type BcraDebtResponse = {
   }
 }
 
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/+$/, '')
+
 export class BcraHttpError extends Error {
   readonly status: number
 
@@ -100,11 +102,11 @@ async function fetchBcraJson<T>(
   let response: Response
 
   try {
-    response = await fetch(path, { signal })
+    response = await fetch(`${API_BASE_URL}${path}`, { signal })
   } catch (error) {
     if (signal.aborted) throw error
     if (error instanceof TypeError) {
-      throw new Error('No se pudo conectar con el backend. Confirmá que Java esté iniciado.')
+      throw new Error('No se pudo conectar con el backend. Intentá nuevamente más tarde.')
     }
     throw error
   }
